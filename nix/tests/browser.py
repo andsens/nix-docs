@@ -87,7 +87,13 @@ def main(plain_dir, values_dir):
         expect(row(page, "fixture.alpha.longText").locator("td").nth(3)).to_have_text(
             "A long description that goes on past the cut, with …"
         )
+        # So is a long type
+        expect(row(page, "fixture.alpha.longText").locator("td").nth(1)).to_have_text("string matching the…")
         # The card has it whole
+        row(page, "fixture.alpha.longText").locator("td").nth(1).click()
+        expect(card(page, "fixture.alpha.longText")).to_contain_text(
+            "Type string matching the pattern [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
+        )
         row(page, "fixture.alpha.path").locator("td").nth(1).click()
         expect(card(page, "fixture.alpha.path")).to_contain_text("/without-any-whitespace/in-it")
 

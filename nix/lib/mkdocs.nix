@@ -147,6 +147,8 @@ rec {
           # The option named like its section (`homelab.kubernetes` under `homelab.kubernetes`) keeps its full name
           shortName = if prefix == "" || name == prefix then name else lib.removePrefix "${prefix}." name;
           type = "${opt.type}${lib.optionalString (opt.readOnly or false) " (read-only)"}";
+          # The cell gets the type cut like the values; the card has it whole when it was cut
+          typeLine = oneLine 24 type;
           default = literalText (opt.default or null);
           example = literalText (opt.example or null);
           description = opt.description or "";
@@ -161,7 +163,7 @@ rec {
         lib.concatStrings [
           ''<tr class="nd-option" id="${esc name}" tabindex="0" aria-expanded="false" markdown="1">''
           ''<td><a class="nd-name" href="#${esc name}"><code>${lib.replaceStrings [ "." ] [ ".<wbr>" ] (esc shortName)}</code></a></td>''
-          "<td>${esc type}</td>"
+          "<td>${breakable typeLine}</td>"
           (cell default)
           (lib.optionalString withValues (
             if valueText == null then
@@ -175,6 +177,7 @@ rec {
           "\n\n"
           "`${name}`\n\n"
           (if description == "" then "*No description.*\n" else "${lib.trim description}\n")
+          (lib.optionalString (typeLine != type) "\n**Type** <code>${esc type}</code>\n")
           (lib.optionalString (valueText != null) (
             "\n**Value**${lib.optionalString (value.changed or false) " (changed)"}\n${nixBlock valueText}"
           ))

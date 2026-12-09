@@ -33,7 +33,7 @@
       };
       longText = lib.mkOption {
         description = "A long description that goes on past the cut, with `some code spanning the cut point` in it. And a second sentence.";
-        type = lib.types.str;
+        type = lib.types.strMatching "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+";
         default = "a default with spaces that is longer than forty characters";
       };
       computed = lib.mkOption {
