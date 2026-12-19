@@ -17,6 +17,13 @@
   "fixture.alpha.path" = {
     value = [ "/var/lib/a-rather-long-directory-name/without-any-whitespace/in-it" ];
   };
+  "fixture.alpha.files" = {
+    value = [
+      ./module.nix
+      ./.
+    ];
+    changed = true;
+  };
   "fixture.beta.enable" = {
     value = false;
   };

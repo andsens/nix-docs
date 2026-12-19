@@ -26,6 +26,7 @@ heading.
 
 `values` (`{ [OptionName] :: { value; changed ? Bool } }`, *optional*): the current value of each option, shown in
 a Value column; `changed` marks values that differ from the default. A section whose `<prefix>.enable` has a value
-says whether it is enabled. Values are rendered with `lib.generators.toPretty`.
+says whether it is enabled. Values are rendered with `lib.generators.toPretty`, a path relative to the root of the
+source it is in (`./nix/modules/file`).
 
 

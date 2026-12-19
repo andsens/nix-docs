@@ -13,7 +13,8 @@ default, example and where the option is declared; an option anchor in the URL o
 
 Pass `values` (`{ "<option name>" = { value = ...; changed = true; }; }`) to add a Value column with the current
 values, `changed` ones highlighted, and an enabled or disabled badge on each section whose `<prefix>.enable` has a
-value.
+value. A path in a value shows relative to the root of the source it is in (`./nix/modules/file`), so the page doesn't
+change with every commit of that source.
 
 The site needs the extensions and assets in `lib.mkdocs.settings`, with `lib.mkdocs.assets` linked into its
 `docs_dir` as `nix-docs`:

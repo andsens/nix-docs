@@ -71,6 +71,13 @@ in
     ]' ${deferred.json}
     touch $out
   '';
+  docs-values-paths = pkgs.runCommand "docs-values-paths" { } ''
+    page=${docsDir (import ./fixture/values.nix)}/options/alpha.md
+    grep -qx '  ./nix/tests/fixture/module.nix' "$page"
+    grep -qx '  ./nix/tests/fixture' "$page"
+    if grep -E '${builtins.storeDir}/[0-9a-z]{32}-' "$page"; then exit 1; fi
+    touch $out
+  '';
   docs-site = plain;
   docs-site-values = withValues;
   docs-browser =

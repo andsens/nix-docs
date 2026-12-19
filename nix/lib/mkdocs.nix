@@ -72,6 +72,26 @@ let
   # A cell value, escaped, with break points after `.`, `/`, `-` and `}`, so a long token wraps at its parts
   breakable = text: lib.replaceStrings [ "." "/" "-" "}" ] [ ".<wbr>" "/<wbr>" "-<wbr>" "}<wbr>" ] (esc text);
   hasPrefixPath = prefix: name: prefix == "" || name == prefix || lib.hasPrefix "${prefix}." name;
+  # A path value (`./file` in a flake) evaluates to a path in the store copy of its source, whose name changes with
+  # every commit of that source. Shown relative to the root of that copy, the repository it was written in.
+  sourceRelative =
+    v:
+    if lib.isPath v then
+      {
+        __pretty = lib.id;
+        val =
+          let
+            under = builtins.match "${lib.escapeRegex builtins.storeDir}/[^/]+(/.*)?" (toString v);
+          in
+          if under == null then toString v else ".${if lib.head under == null then "/." else lib.head under}";
+      }
+    else if lib.isList v then
+      map sourceRelative v
+    else if lib.isAttrs v && !lib.isDerivation v then
+      lib.mapAttrs (_: sourceRelative) v
+    else
+      v;
+  prettyValue = args: v: lib.generators.toPretty (args // { allowPrettyValues = true; }) (sourceRelative v);
 in
 rec {
   /**
@@ -129,7 +149,8 @@ rec {
 
     `values` (`{ [OptionName] :: { value; changed ? Bool } }`, *optional*): the current value of each option, shown in
     a Value column; `changed` marks values that differ from the default. A section whose `<prefix>.enable` has a value
-    says whether it is enabled. Values are rendered with `lib.generators.toPretty`.
+    says whether it is enabled. Values are rendered with `lib.generators.toPretty`, a path relative to the root of the
+    source it is in (`./nix/modules/file`).
   */
   buildOptionsMarkdown =
     {
@@ -153,9 +174,9 @@ rec {
           example = literalText (opt.example or null);
           description = opt.description or "";
           value = if withValues then values.${name} or null else null;
-          valueText = if value == null then null else lib.generators.toPretty { } value.value;
+          valueText = if value == null then null else prettyValue { } value.value;
           # The cell gets the value on one line; the card keeps it laid out
-          valueLine = if value == null then null else lib.generators.toPretty { multiline = false; } value.value;
+          valueLine = if value == null then null else prettyValue { multiline = false; } value.value;
           declarations = opt.declarations or [ ];
           declLink = d: if d ? url then "[`${d.name}`](${d.url})" else "`${d.name}`";
           cell = text: if text == null then "<td>—</td>" else "<td><code>${breakable (oneLine 24 text)}</code></td>";

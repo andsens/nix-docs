@@ -38,6 +38,11 @@
         type = lib.types.strMatching "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+";
         default = "a default with spaces that is longer than forty characters";
       };
+      files = lib.mkOption {
+        description = "Paths into the repository.";
+        type = lib.types.listOf lib.types.path;
+        default = [ ];
+      };
       computed = lib.mkOption {
         description = "A read-only option with a literal default.";
         type = lib.types.str;
