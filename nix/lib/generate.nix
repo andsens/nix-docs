@@ -144,7 +144,8 @@
     };
   /**
     Generate options documentation for the NixOS modules in `modules`.
-    Filters out any option not declared under `repoPath`.
+    Filters out any option not declared under `repoPath`, and the hidden
+    ones (`visible = false`, as `mkRemovedOptionModule` declares them).
 
     # Arguments
 
@@ -203,7 +204,8 @@
             opt
             // {
               visible =
-                (lib.any (decl: lib.hasPrefix repoPath decl) opt.declarations)
+                opt.visible
+                && (lib.any (decl: lib.hasPrefix repoPath decl) opt.declarations)
                 && (filterPrefixes == null || (lib.any (prefix: lib.hasPrefix prefix opt.name) filterPrefixes));
               declarations = map (
                 decl:

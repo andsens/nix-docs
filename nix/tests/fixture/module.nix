@@ -1,6 +1,8 @@
 # Options of every shape the renderer handles, for the checks
 { lib, ... }:
 {
+  # Declares a hidden option without a description, which has to stay out of the docs
+  imports = [ (lib.mkRemovedOptionModule [ "fixture" "removed" ] "Gone.") ];
   options.fixture = {
     alpha = {
       enable = lib.mkEnableOption "alpha";

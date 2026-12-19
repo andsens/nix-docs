@@ -37,7 +37,8 @@ inputs.nix-docs.lib.docs.lib {
 ## `lib.generate.options` 
 
 Generate options documentation for the NixOS modules in `modules`.
-Filters out any option not declared under `repoPath`.
+Filters out any option not declared under `repoPath`, and the hidden
+ones (`visible = false`, as `mkRemovedOptionModule` declares them).
 
 ### Arguments
 

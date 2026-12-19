@@ -1,5 +1,5 @@
-# Checks of the option pages: a fixture site built strict with mkdocs-material, without and with values, and a
-# headless browser opening and closing the cards
+# Checks of the option pages: hidden options left out, a fixture site built strict with mkdocs-material, without and
+# with values, and a headless browser opening and closing the cards
 {
   pkgs,
   lib,
@@ -52,6 +52,9 @@ let
   withValues = site "values" (import ./fixture/values.nix);
 in
 {
+  docs-hidden =
+    assert !(options-docs.nix ? "fixture.removed");
+    pkgs.emptyFile;
   docs-site = plain;
   docs-site-values = withValues;
   docs-browser =
