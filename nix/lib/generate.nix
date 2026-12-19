@@ -146,6 +146,9 @@
     Generate options documentation for the NixOS modules in `modules`.
     Filters out any option not declared under `repoPath`, and the hidden
     ones (`visible = false`, as `mkRemovedOptionModule` declares them).
+    Options declared in a module that came in through a `deferredModule`
+    option are documented under the file of that module, without the
+    `, via option <name>` that nixpkgs appends to its location.
 
     # Arguments
 
@@ -210,8 +213,9 @@
               declarations = map (
                 decl:
                 let
+                  file = lib.head (lib.splitString ", via option " decl);
                   subpath = lib.removePrefix "${repoPath}/" (
-                    if lib.strings.hasSuffix ".nix" decl then decl else "${decl}/default.nix"
+                    if lib.strings.hasSuffix ".nix" file then file else "${file}/default.nix"
                   );
                 in
                 {

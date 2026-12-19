@@ -17,6 +17,16 @@ let
       gamma = [ "fixture.gamma" ];
     };
   };
+  deferred =
+    let
+      outer = lib.evalModules { modules = [ ./fixture/deferred.nix ]; };
+    in
+    docsLib.docs.options {
+      inherit pkgs;
+      repoPath = toString ./fixture;
+      modules = lib.attrValues outer.config.fixture.features;
+      repoLinkPrefix = "https://example.org/fixture";
+    };
   docsDir =
     values:
     pkgs.callPackage docsLib.mkdocs.buildModuleDocsDir {
@@ -55,6 +65,12 @@ in
   docs-hidden =
     assert !(options-docs.nix ? "fixture.removed");
     pkgs.emptyFile;
+  docs-deferred = pkgs.runCommand "docs-deferred" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq -e '.["fixture.deferred"].declarations == [
+      { name: "deferred.nix", url: "https://example.org/fixture/deferred.nix" }
+    ]' ${deferred.json}
+    touch $out
+  '';
   docs-site = plain;
   docs-site-values = withValues;
   docs-browser =
