@@ -39,6 +39,9 @@ inputs.nix-docs.lib.docs.lib {
 Generate options documentation for the NixOS modules in `modules`.
 Filters out any option not declared under `repoPath`, and the hidden
 ones (`visible = false`, as `mkRemovedOptionModule` declares them).
+Options declared in a module that came in through a `deferredModule`
+option are documented under the file of that module, without the
+`, via option <name>` that nixpkgs appends to its location.
 
 ### Arguments
 
